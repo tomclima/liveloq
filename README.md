@@ -2,7 +2,7 @@
 Simulation of distributed quantum systems with from QuNetSim
 
 # Install dependencies
-The project only has one dependency: QuNetSim, which you can install via pip with
+The project only has one dependency: [QuNetSim](https://tqsd.github.io/QuNetSim/index.html), which you can install via pip with
 ```py
 python -m venv .venv
 source .venv/bin/activate
