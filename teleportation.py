@@ -21,7 +21,9 @@ def alice_protocol(host : Host, bob_id, alices_state : Qubit):
     
     print("Alice: sending entangled qbit to bob")
     host.send_epr(bob_id, await_ack=True)
-    qent = host.get_epr(bob_id, wait=5)
+    qent : Qubit | None = host.get_epr(bob_id, wait=5)
+
+    assert(isinstance(qent, Qubit)), "Error: Did not receive entangled qubit"
 
 
     alices_state.cnot(qent)
@@ -39,7 +41,9 @@ def alice_protocol(host : Host, bob_id, alices_state : Qubit):
 
 def bob_protocol(host : Host, alice_id):
     
-    qent : Qubit = host.get_epr(alice_id, wait=10)
+    qent : Qubit | None = host.get_epr(alice_id, wait=10)
+    assert(isinstance(qent, Qubit)), "Error: Did not receive entangled qubit"
+
     print("Bob: entangled bit received")
     print(backend.statevector(qent)[1])
     print("")
@@ -57,12 +61,12 @@ def bob_protocol(host : Host, alice_id):
 
 
 def get_teleport_bits(host : Host, alice_id):
-    bit1 : Message= host.get_next_classical(alice_id)
+    bit1 : Message | None = host.get_next_classical(alice_id)
     assert (isinstance(bit1, Message)), f"TypeError: Expected str, received {type(bit1)}" 
     assert (bit1.content[0] == 'Z'), f"TypeError: Expected Z:val, received {bit1}"
 
 
-    bit2 : Message = host.get_next_classical(alice_id)
+    bit2 : Message | None  = host.get_next_classical(alice_id)
     assert (isinstance(bit2, Message)), f"TypeError: Expected str, received {type(bit2)}" 
     assert (bit2.content[0] == 'X'), f"ValueError: Expected X:val, received {bit2}"
     
@@ -74,7 +78,8 @@ def get_teleport_bits(host : Host, alice_id):
 
 
 
-network = Network.get_instance()
+network : Network | None = Network.get_instance()
+assert(isinstance(network, Network)), "Error: Could not get network instance"
 network.start()
 
 alice = Host('Alice')
